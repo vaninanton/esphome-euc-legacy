@@ -94,8 +94,17 @@ fx7_reserv_mac: "XX:XX:XX:XX:XX:XX"
 
 ### 4. Прошить ESP32
 
+Выбери конфиг под свой набор устройств:
+
+| Конфиг | Устройства | Плата |
+|---|---|---|
+| `esphome-euc-lynx-charger.yaml` | Veteran Lynx + Fast charger | ESP32 |
+| `esphome-euc-nosfet-charger.yaml` | NOSFET Aero + Fast charger | ESP32 |
+| `esphome-euc-lynx-nosfet-charger.yaml` | Veteran Lynx + NOSFET Aero + NOSFET Xeno + Fast charger | ESP32 |
+| `esphome-euc-lynx-nosfet-charger-c6.yaml` | то же + три гарнитуры Fodsports FX7 | XIAO ESP32C6 |
+
 ```bash
-esphome run esphome-euc-veteran.yaml
+esphome run esphome-euc-lynx-charger.yaml
 ```
 
 После прошивки ESP32 подключится к Wi-Fi, затем автоматически установит BLE-соединения со всеми устройствами.
@@ -105,15 +114,19 @@ esphome run esphome-euc-veteran.yaml
 ## Структура проекта
 
 ```
-esphome-euc-veteran.yaml       — основной конфиг, точка входа
+esphome-euc-*-charger*.yaml    — входные конфиги под разные наборы устройств
 package-common.yaml            — общая часть всех входных конфигов: Wi-Fi, API, OTA, веб-сервер, Bluetooth
 package-veteran-device.yaml    — пакет одного моноколеса Veteran/NOSFET
 package-charger-device.yaml    — пакет зарядного устройства Fast charger
-my_components/veteran/         — кастомный ESPHome-компонент (C++)
 tools/ble-name-scan.swift      — сканер BLE для macOS (имя → CoreBluetooth-UUID)
 docs/                          — протоколы BLE и описание устройств
 secrets.yaml.example           — шаблон secrets
 ```
+
+Компоненты ESPHome лежат в отдельных репозиториях и подключаются через `external_components`:
+
+- [esphome-euc-leaperkim-nosfet](https://github.com/vaninanton/esphome-euc-leaperkim-nosfet) — моноколёса Veteran/NOSFET
+- [esphome-euc-hw-smart-charger](https://github.com/vaninanton/esphome-euc-hw-smart-charger) — зарядное устройство Fast charger
 
 ## Сенсоры и сущности
 
@@ -162,15 +175,15 @@ secrets.yaml.example           — шаблон secrets
 
 ## Документация протоколов
 
-- [docs/veteran-protocol.md](docs/veteran-protocol.md) — BLE-протокол Veteran/NOSFET
-- [docs/CHARGER.md](docs/CHARGER.md) — BLE-протокол Fast charger
+- [veteran-protocol.md](https://github.com/vaninanton/esphome-euc-leaperkim-nosfet/blob/main/docs/veteran-protocol.md) — BLE-протокол Veteran/NOSFET
+- [CHARGER.md](https://github.com/vaninanton/esphome-euc-hw-smart-charger/blob/main/docs/CHARGER.md) — BLE-протокол Fast charger
 - [docs/inmotion-protocol.md](docs/inmotion-protocol.md) — BLE-протокол Inmotion (справочно)
 
 ---
 
 ## Добавление нового устройства
 
-Чтобы добавить ещё одно моноколесо Veteran/NOSFET — добавь новый `!include` блок в `esphome-euc-veteran.yaml`:
+Чтобы добавить ещё одно моноколесо Veteran/NOSFET — добавь новый `!include` блок в свой входной конфиг:
 
 ```yaml
 packages:
